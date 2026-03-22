@@ -1,0 +1,135 @@
+{
+  "name": "ai-browse",
+  "displayName": "AI Browse",
+  "description": "Browser inside VS Code with AI copilot integration - do web tasks without leaving your editor",
+  "version": "0.1.0",
+  "publisher": "yang-labs",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "browser",
+    "ai",
+    "copilot",
+    "claude",
+    "automation",
+    "web",
+    "email",
+    "forms"
+  ],
+  "activationEvents": [
+    "onCommand:ai-browse.openBrowser",
+    "onCommand:ai-browse.navigateTo",
+    "onCommand:ai-browse.getPageContent",
+    "onCommand:ai-browse.fillForm",
+    "onCommand:ai-browse.draftEmail"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ai-browse.openBrowser",
+        "title": "AI Browse: Open Browser",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "ai-browse.navigateTo",
+        "title": "AI Browse: Navigate To URL"
+      },
+      {
+        "command": "ai-browse.getPageContent",
+        "title": "AI Browse: Get Page Content (for AI)"
+      },
+      {
+        "command": "ai-browse.fillForm",
+        "title": "AI Browse: AI Fill Form"
+      },
+      {
+        "command": "ai-browse.draftEmail",
+        "title": "AI Browse: Draft Email with AI"
+      },
+      {
+        "command": "ai-browse.extractData",
+        "title": "AI Browse: Extract Data from Page"
+      },
+      {
+        "command": "ai-browse.summarizePage",
+        "title": "AI Browse: Summarize Current Page"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "ai-browse.openBrowser",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "ai-browse.openBrowser"
+        },
+        {
+          "command": "ai-browse.navigateTo"
+        },
+        {
+          "command": "ai-browse.getPageContent"
+        },
+        {
+          "command": "ai-browse.fillForm"
+        },
+        {
+          "command": "ai-browse.draftEmail"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Browse",
+      "properties": {
+        "ai-browse.defaultUrl": {
+          "type": "string",
+          "default": "https://www.google.com",
+          "description": "Default URL to open when launching browser"
+        },
+        "ai-browse.aiProvider": {
+          "type": "string",
+          "enum": [
+            "copilot",
+            "claude-code",
+            "antigravity",
+            "auto"
+          ],
+          "default": "auto",
+          "description": "AI provider to use for assistance (auto-detects installed extensions)"
+        },
+        "ai-browse.enableAutoSummarize": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically summarize pages when navigating"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.50.0",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "node-fetch": "^2.6.7"
+  }
+}
