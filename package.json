@@ -2,7 +2,7 @@
   "name": "ai-browse",
   "displayName": "AI Browse",
   "description": "Browser inside VS Code with AI copilot integration - do web tasks without leaving your editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "yang-labs",
   "engines": {
     "vscode": "^1.85.0"
@@ -130,6 +130,7 @@
     "typescript": "^5.2.2"
   },
   "dependencies": {
-    "node-fetch": "^2.6.7"
+    "node-fetch": "^2.6.7",
+    "playwright": "^1.40.0"
   }
 }

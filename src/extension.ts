@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { fetchPageContent } from './fetcher';
 
 let browserPanel: vscode.WebviewPanel | undefined;
 let currentUrl: string = '';
@@ -156,17 +157,25 @@ function createBrowserPanel(context: vscode.ExtensionContext, url?: string) {
 
     // Handle messages from webview
     browserPanel.webview.onDidReceiveMessage(
-        message => {
+        async message => {
             switch (message.command) {
                 case 'navigate':
                     currentUrl = message.url;
-                    browserPanel!.title = `AI Browser - ${new URL(currentUrl).hostname}`;
+                    try {
+                        browserPanel!.title = `AI Browser - ${new URL(currentUrl).hostname}`;
+                    } catch {
+                        browserPanel!.title = 'AI Browser';
+                    }
                     break;
-                case 'pageContent':
-                    // Store page content for AI access
-                    vscode.workspace.openTextDocument({
-                        content: message.content
+                case 'getContent':
+                    // Fetch content using backend (bypasses CORS)
+                    const content = await getPageContent();
+                    const doc = await vscode.workspace.openTextDocument({
+                        content: content,
+                        language: 'markdown'
                     });
+                    await vscode.window.showTextDocument(doc, { preview: false });
+                    vscode.window.showInformationMessage('✓ Page content extracted! AI can now see it.');
                     break;
                 case 'formFields':
                     vscode.window.showInformationMessage(
@@ -199,26 +208,18 @@ function navigateToUrl(url: string) {
 }
 
 async function getPageContent(): Promise<string> {
-    if (!browserPanel) {
+    if (!browserPanel || !currentUrl) {
         return '';
     }
 
-    return new Promise((resolve) => {
-        const listener = browserPanel!.webview.onDidReceiveMessage(message => {
-            if (message.command === 'pageContent') {
-                listener.dispose();
-                resolve(message.content);
-            }
-        });
-
-        browserPanel!.webview.postMessage({ command: 'getContent' });
-
-        // Timeout after 5 seconds
-        setTimeout(() => {
-            listener.dispose();
-            resolve('Failed to get page content');
-        }, 5000);
-    });
+    try {
+        // Use backend fetcher to bypass CORS
+        vscode.window.showInformationMessage('Fetching page content...');
+        const content = await fetchPageContent(currentUrl);
+        return `# Page Content from: ${currentUrl}\n\n${content}`;
+    } catch (error) {
+        return `Failed to fetch content from ${currentUrl}: ${error}`;
+    }
 }
 
 function getBrowserHtml(initialUrl: string): string {
@@ -368,7 +369,7 @@ function getBrowserHtml(initialUrl: string): string {
             try {
                 const currentUrl = frame.contentWindow.location.href;
                 urlBar.value = currentUrl;
-                updateStatus('Page loaded');
+                updateStatus('Page loaded - Click "Get Content for AI" to extract text');
                 
                 // Notify extension of navigation
                 vscode.postMessage({
@@ -376,8 +377,8 @@ function getBrowserHtml(initialUrl: string): string {
                     url: currentUrl
                 });
             } catch (e) {
-                // Cross-origin - can't access frame URL
-                updateStatus('External page loaded (limited access due to CORS)');
+                // Cross-origin - normal for external sites
+                updateStatus('Page loaded - Use AI actions to extract content');
             }
         });
 
@@ -425,43 +426,14 @@ function getBrowserHtml(initialUrl: string): string {
 
         // AI Integration Functions
         function aiGetContent() {
-            try {
-                const doc = frame.contentDocument || frame.contentWindow.document;
-                const content = extractPageContent(doc);
-                
-                vscode.postMessage({
-                    command: 'pageContent',
-                    content: content
-                });
-                
-                updateStatus('✓ Page content sent to AI');
-            } catch (e) {
-                updateStatus('⚠ Cannot access page content (CORS restriction)');
-                vscode.postMessage({
-                    command: 'pageContent',
-                    content: 'Error: Cannot access cross-origin content. Try a different page or use Developer Tools.'
-                });
-            }
+            // Trigger backend fetch (extension will handle CORS)
+            updateStatus('🔄 Fetching content via backend...');
+            vscode.postMessage({
+                command: 'getContent'
+            });
         }
 
-        function extractPageContent(doc) {
-            // Remove scripts, styles, and other non-content elements
-            const clone = doc.body.cloneNode(true);
-            const scripts = clone.querySelectorAll('script, style, noscript');
-            scripts.forEach(el => el.remove());
-            
-            // Get text content
-            let text = clone.textContent || clone.innerText || '';
-            
-            // Clean up whitespace
-            text = text.replace(/\\s+/g, ' ').trim();
-            
-            // Add metadata
-            const title = doc.title || 'Untitled';
-            const url = doc.location?.href || 'Unknown';
-            
-            return \`Title: \${title}\\nURL: \${url}\\n\\n\${text}\`;
-        }
+        // Content extraction now handled by backend (see fetcher.ts)
 
         function aiSummarize() {
             aiGetContent();
