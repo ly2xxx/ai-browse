@@ -1,8 +1,115 @@
 # 🌐 AI Browse - Browser Inside VS Code with AI Copilot
 
-**Stop switching between VS Code and Chrome. Do everything in one AI-powered workspace.**
+## ⚠️ PROJECT STATUS: Proof of Concept - Technical Limitations Identified
 
-AI Browse brings the browser INTO VS Code, not the other way around. Work with emails, research, forms, and code—all with your AI assistant (Copilot, Claude Code, or Antigravity AI) at your side.
+**Created:** 2026-03-22  
+**Tested:** 2026-03-23  
+**Verdict:** Not viable with current VS Code webview architecture
+
+---
+
+### 💡 The Original Idea
+
+**Brilliant concept:** Instead of adding AI to browsers, add browser to AI environment (VS Code).
+
+**Vision:**
+- Full browser panel in VS Code
+- AI copilot integration
+- No context switching
+- Email, research, forms all in one place
+
+---
+
+### 🚫 Why It Doesn't Work
+
+**Fatal limitation:** VS Code webviews use iframes, which are blocked by most important sites.
+
+**Technical reality:**
+- **Google.com** → Blank page (X-Frame-Options: DENY)
+- **Gmail** → Blocked
+- **Twitter/Facebook/LinkedIn** → Blocked
+- **Most banks** → Blocked
+- **Modern web apps** → Blocked
+
+**Root cause:** Sites use frame-busting headers to prevent clickjacking:
+```http
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'
+```
+
+Browsers **must** respect these headers. No workaround exists within VS Code extension constraints.
+
+---
+
+### 🎓 What Was Learned
+
+**Technical findings:**
+1. ✅ VS Code extension API works well
+2. ✅ AI integration (Copilot/Claude) is feasible
+3. ✅ Content extraction possible (with backend fetch)
+4. ❌ **Iframe-based browsing fundamentally broken**
+5. ❌ Would require external Chromium process (beyond extension scope)
+
+**Alternatives considered:**
+- Playwright screenshot preview → Not browsing, just images
+- Content fetcher only → Defeats the purpose
+- Electron app → Different project entirely
+
+---
+
+### 📚 Value of This Repository
+
+**Use this codebase for:**
+- ✅ VS Code extension boilerplate
+- ✅ Webview UI patterns
+- ✅ AI provider integration examples
+- ✅ Learning what NOT to do (iframe browsing)
+
+**Documentation includes:**
+- Complete extension structure
+- AI integration patterns
+- Real-world testing findings
+- Clear explanation of limitations
+
+---
+
+### 🏆 Lessons Learned
+
+**1. Test core assumptions early**
+- Should have tested iframe blocking on day 1
+- MVP revealed fatal flaw quickly (good!)
+
+**2. Some ideas hit hard technical walls**
+- Not all brilliant concepts are implementable
+- Better to find out in 24 hours than 2 months
+
+**3. Document failures, not just successes**
+- This repo shows WHY it doesn't work
+- Saves others from trying the same approach
+
+---
+
+### 🔄 If You Want Similar Functionality
+
+**Option 1: Use existing browser with AI extensions**
+- Chrome + ChatGPT extension
+- Edge + Copilot built-in
+- Simpler and actually works
+
+**Option 2: Electron app (not VS Code extension)**
+- Full Chromium instance
+- No iframe limitations
+- But: much bigger project
+
+**Option 3: Wait for VS Code to add browser API**
+- Microsoft could add native browser support
+- Don't hold your breath
+
+---
+
+## 📖 Original README (Concept Documentation)
+
+**Below is the original vision - kept for reference.**
 
 ---
 
